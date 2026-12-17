@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ book.nomi }} - Tafsilotlar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-12 px-4">
+    <div class="max-w-xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden p-8">
+        
+        <!-- Sarlavha -->
+        <div class="border-b pb-4 mb-6">
+            <h1 class="text-2xl font-extrabold text-indigo-900">📖 Kitob Tafsilotlari</h1>
+        </div>
+
+        <!-- Kitob ma'lumotlari kartasi -->
+        <div class="bg-gray-50 rounded-xl p-6 space-y-4 border border-gray-100">
+            <div>
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Kitob Nomi</span>
+                <h2 class="text-2xl font-bold text-gray-800 mt-1">{{ book.nomi }}</h2>
+            </div>
+            
+            <div>
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Muallif</span>
+                <p class="text-lg font-medium text-gray-700 mt-1">{{ book.author }}</p>
+            </div>
+            
+            <div>
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Nashr qilingan yil</span>
+                <p class="mt-1">
+                    <span class="bg-amber-100 text-amber-800 text-sm font-bold px-3 py-1 rounded-full shadow-sm">
+                        {{ book.published_year }}
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Orqaga qaytish tugmasi -->
+        <div class="mt-8 flex justify-between items-center">
+            <a href="{% url 'book_list' %}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-300 transition">
+                ← Orqaga qaytish
+            </a>
+            <a href="/admin/" class="text-indigo-600 text-sm font-semibold hover:underline">Admin Panelda tahrirlash →</a>
+        </div>
+
+    </div>
+</body>
+</html>

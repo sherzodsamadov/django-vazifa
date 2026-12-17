@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutubxona - Kitoblar Ro'yxati</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-12 px-4">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden p-8">
+
+        <!-- 10-topshiriq: JDU logotipi va rasm -->
+        <div class="jdu-header-bar flex justify-between items-start mb-5 pb-4 border-b border-slate-200">
+            <img src="{% static 'images/jdu_logo.jpg' %}" alt="JDU Logo" class="jdu-logo h-36 w-auto object-contain -ml-6 -mt-5">
+            <img src="{% static 'images/my_photo.jpg' %}" alt="Rasm" class="user-photo h-28 w-28 rounded-full object-cover border border-slate-300 -mr-4 -mt-3">
+        </div>
+        
+        <!-- Sarlavha va Admin tugmasi -->
+        <div class="flex justify-between items-center mb-4 border-b pb-4">
+            <h1 class="text-3xl font-extrabold text-indigo-900">📚 Kutubxona Tizimi</h1>
+            <a href="{% url 'custom_admin' %}" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition shadow">Admin Panel</a>
+        </div>
+
+        <!-- 8-topshiriq: Autentifikatsiya holati (Login / Register / Logout) -->
+        <div class="mb-5 flex justify-between items-center bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm">
+            {% if user.is_authenticated %}
+                <span class="text-slate-700">
+                    Foydalanuvchi: <strong class="text-indigo-700">{{ user.username }}</strong>
+                </span>
+                <form action="{% url 'logout' %}" method="post" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="bg-rose-600 text-white px-3 py-1 rounded-lg text-xs font-semibold hover:bg-rose-700 transition shadow-sm">
+                        Chiqish (Logout)
+                    </button>
+                </form>
+            {% else %}
+                <span class="text-slate-500">Mehmon foydalanuvchi</span>
+                <div class="flex gap-2">
+                    <a href="{% url 'login' %}" class="bg-indigo-600 text-white px-3 py-1 rounded-lg text-xs font-semibold hover:bg-indigo-700 transition">Kirish</a>
+                    <a href="{% url 'register' %}" class="bg-slate-200 text-slate-800 px-3 py-1 rounded-lg text-xs font-semibold hover:bg-slate-300 transition">Ro'yxatdan o'tish</a>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Havolalar tugmalari -->
+        <div class="mb-6 flex gap-3 flex-wrap">
+            <a href="/" class="bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-blue-200 transition">Asosiy sahifa</a>
+            <a href="{% url 'book_list' %}" class="bg-purple-100 text-purple-700 px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-purple-200 transition">Kitoblar Ro'yxati</a>
+            <a href="/books-fbv/" class="bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-indigo-200 transition">FBV Sahifa</a>
+            <a href="/books-cbv/" class="bg-green-100 text-green-700 px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-green-200 transition">CBV Sahifa</a>
+            <a href="{% url 'book_create' %}" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-emerald-700 transition shadow-sm">+ Kitob qo'shish</a>
+        </div>
+
+        <!-- Kitoblar ro'yxati (11-topshiriq: image va file chiqarish) -->
+        <ul class="divide-y divide-gray-200">
+            {% for book in books %}
+                <li class="py-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 hover:bg-gray-50 px-3 rounded-lg transition">
+                    <div class="flex items-start gap-4">
+                        {% if book.image %}
+                            <img src="{{ book.image.url }}" alt="{{ book.nomi }}" class="w-20 h-28 object-cover rounded-lg border border-slate-200 shadow-sm shrink-0">
+                        {% else %}
+                            <div class="w-20 h-28 bg-slate-100 text-slate-400 text-xs flex items-center justify-center rounded-lg border border-slate-200 shrink-0 text-center px-1">
+                                Rasm yo'q
+                            </div>
+                        {% endif %}
+
+                        <div>
+                            <a href="{% url 'book_detail' book.id %}" class="text-lg font-bold text-indigo-700 hover:underline">
+                                {{ book.nomi }}
+                            </a>
+                            <p class="text-sm text-gray-500">Muallif: <span class="font-medium text-gray-700">{{ book.author }}</span></p>
+                            <p class="text-xs text-gray-500 mt-0.5">Kategoriya: <span class="font-semibold text-gray-700">{{ book.category.name|default:"Ko'rsatilmagan" }}</span></p>
+
+                            {% if book.file %}
+                                <a href="{{ book.file.url }}" target="_blank" class="inline-block mt-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold px-3 py-1 rounded-md transition">
+                                    📄 Kitob faylini ochish / yuklash
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <span class="mt-2 sm:mt-0 bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full shadow-sm self-start sm:self-center shrink-0">
+                        Nashr yili: {{ book.published_year }}
+                    </span>
+                </li>
+            {% empty %}
+                <li class="py-8 text-center text-gray-400">Hozircha kutubxonada kitoblar mavjud emas.</li>
+            {% endfor %}
+        </ul>
+
+        <!-- 10-topshiriq: Video -->
+        <div class="video-box mt-8 pt-6 border-t border-slate-200">
+            <h2 class="text-base font-bold text-slate-800 mb-3">🎬 Qisqa video</h2>
+            <video controls preload="metadata" class="w-full rounded-xl shadow">
+                <source src="{% static 'videos/sample.mp4' %}" type="video/mp4">
+                Brauzeringiz video tegini qo'llab-quvvatlamaydi.
+            </video>
+        </div>
+        
+    </div>
+</body>
+</html>

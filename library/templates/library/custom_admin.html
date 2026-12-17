@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutubxona Boshqaruv Paneli</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-slate-100 min-h-screen py-12 px-4">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden p-8">
+        
+        <!-- Sarlavha va Orqaga tugmasi -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 border-b pb-5">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">🛠️ Kutubxona Boshqaruv Paneli</h1>
+                <p class="text-sm text-slate-500 mt-1">Jami kitoblar soni: <span class="font-bold text-slate-800">{{ books|length }}</span></p>
+            </div>
+            <a href="{% url 'book_list' %}" class="bg-slate-100 text-slate-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-200 transition">
+                ← Kitoblar ro'yxati
+            </a>
+        </div>
+
+        <!-- 1. Yangi kategoriya qo'shish -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">Yangi kategoriya qo'shish</h2>
+            <form method="POST" class="flex flex-col sm:flex-row gap-3">
+                {% csrf_token %}
+                <input type="text" name="category_name" placeholder="Masalan: Roman, Badiiy adabiyot, Ilmiy..." required
+                       class="flex-1 bg-white border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button type="submit" name="add_category"
+                        class="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition shadow-sm">
+                    + Kategoriya qo'shish
+                </button>
+            </form>
+            {% if categories %}
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-500">Mavjud kategoriyalar:</span>
+                    {% for cat in categories %}
+                        <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded-full">{{ cat.name }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 2. Yangi kitob qo'shish -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 mb-8">
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Yangi kitob qo'shish</h2>
+            <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-lg text-sm">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">{{ form.category.label }}</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}
+                            <p class="text-xs text-red-600 mt-1">{{ form.category.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">{{ form.nomi.label }}</label>
+                        {{ form.nomi }}
+                        {% if form.nomi.errors %}
+                            <p class="text-xs text-red-600 mt-1">{{ form.nomi.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">{{ form.author.label }}</label>
+                        {{ form.author }}
+                        {% if form.author.errors %}
+                            <p class="text-xs text-red-600 mt-1">{{ form.author.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">{{ form.published_year.label }}</label>
+                        {{ form.published_year }}
+                        {% if form.published_year.errors %}
+                            <p class="text-xs text-red-600 mt-1">{{ form.published_year.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">{{ form.image.label }}</label>
+                        {{ form.image }}
+                        {% if form.image.errors %}
+                            <p class="text-xs text-red-600 mt-1">{{ form.image.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">{{ form.file.label }}</label>
+                        {{ form.file }}
+                        {% if form.file.errors %}
+                            <p class="text-xs text-red-600 mt-1">{{ form.file.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <button type="submit" class="bg-emerald-600 text-white px-6 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-700 transition shadow-sm">
+                        Saqlash
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 3. Mavjud kitoblar jadvali -->
+        <div>
+            <h2 class="text-lg font-bold text-slate-800 mb-4">Mavjud kitoblar</h2>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
+                            <th class="py-3 px-4">ID</th>
+                            <th class="py-3 px-4">Muqova</th>
+                            <th class="py-3 px-4">Kitob nomi</th>
+                            <th class="py-3 px-4">Muallif</th>
+                            <th class="py-3 px-4">Nashr yili</th>
+                            <th class="py-3 px-4">Kategoriya</th>
+                            <th class="py-3 px-4">Fayl</th>
+                            <th class="py-3 px-4 text-right">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-sm">
+                        {% for book in books %}
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-3.5 px-4 text-slate-400 font-medium">#{{ book.id }}</td>
+                                <td class="py-3.5 px-4">
+                                    {% if book.image %}
+                                        <img src="{{ book.image.url }}" alt="{{ book.nomi }}" class="w-10 h-14 object-cover rounded border border-slate-200">
+                                    {% else %}
+                                        <span class="text-xs text-slate-400">Yo'q</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3.5 px-4 font-bold text-slate-800">{{ book.nomi }}</td>
+                                <td class="py-3.5 px-4 text-slate-600">{{ book.author }}</td>
+                                <td class="py-3.5 px-4 text-slate-600">{{ book.published_year }}</td>
+                                <td class="py-3.5 px-4">
+                                    <form method="POST" class="flex items-center gap-2">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="book_id" value="{{ book.id }}">
+                                        <select name="category_id" onchange="this.form.submit()"
+                                                class="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                            <option value="">-- Tanlanmagan --</option>
+                                            {% for cat in categories %}
+                                                <option value="{{ cat.id }}" {% if book.category_id == cat.id %}selected{% endif %}>
+                                                    {{ cat.name }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                        <input type="hidden" name="assign_category" value="1">
+                                    </form>
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    {% if book.file %}
+                                        <a href="{{ book.file.url }}" target="_blank" class="text-indigo-600 hover:underline text-xs font-semibold">
+                                            Ochish
+                                        </a>
+                                    {% else %}
+                                        <span class="text-xs text-slate-400">Yo'q</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-2">
+                                        <a href="{% url 'book_edit' book.id %}"
+                                           class="bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-amber-600 transition">
+                                            Tahrirlash
+                                        </a>
+                                        <form method="POST" action="{% url 'book_delete' book.id %}" class="inline">
+                                            {% csrf_token %}
+                                            <button type="submit" onclick="return confirm('Haqiqatan ham o\'chirmoqchimisiz?')"
+                                                    class="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-red-700 transition">
+                                                O'chirish
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8" class="py-8 text-center text-slate-400">Hozircha kitoblar mavjud emas.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Forma inputlariga bir xil stil berish -->
+    <script>
+        document.querySelectorAll('form input[type="text"], form input[type="number"], form select').forEach(el => {
+            if (!el.classList.contains('px-2.5')) {
+                el.classList.add('w-full', 'bg-white', 'border', 'border-slate-300', 'rounded-lg', 'px-3', 'py-2', 'text-sm', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-500');
+            }
+        });
+    </script>
+</body>
+</html>
